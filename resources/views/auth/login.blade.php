@@ -1,42 +1,19 @@
 @extends('layouts.app')
-
 @section('title', '登录 - HouseDeal')
-
 @section('content')
-<div class="row">
-    <div class="col-md-4 col-md-offset-4" style="margin-top: 40px;">
-        <div class="panel panel-primary">
-            <div class="panel-heading text-center">
-                <h3 class="panel-title" style="font-size: 20px;"><i class="icon-user"></i> 用户登录</h3>
+<div class="max-w-md mx-auto mt-8">
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+        <div class="text-center mb-6"><i class="fa fa-user-circle text-5xl text-primary mb-2"></i><h2 class="text-xl font-bold">用户登录</h2></div>
+        <form action="{{ route('login') }}" method="POST">{{ csrf_field() }}
+            <div class="space-y-4">
+                <div><label class="text-sm text-gray-600">邮箱</label><div class="relative mt-1"><i class="fa fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input type="email" name="email" required value="{{ old('email') }}" class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入邮箱"></div></div>
+                <div><label class="text-sm text-gray-600">密码</label><div class="relative mt-1"><i class="fa fa-key absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input type="password" name="password" required class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入密码"></div></div>
+                <div class="flex items-center justify-between"><label class="flex items-center text-sm text-gray-600"><input type="checkbox" name="remember" class="mr-2"> 记住我</label><a href="{{ route('password.request') }}" class="text-sm text-primary hover:underline">忘记密码？</a></div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition"><i class="fa fa-sign-in mr-1"></i> 登录</button>
             </div>
-            <div class="panel-body">
-                <form action="{{ route('login') }}" method="POST">
-                    {{ csrf_field() }}
-                    <div class="form-group">
-                        <label>邮箱</label>
-                        <div class="input-group">
-                            <span class="input-group-addon"><i class="icon-envelope"></i></span>
-                            <input type="email" name="email" class="form-control" required value="{{ old('email') }}" placeholder="请输入邮箱">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>密码</label>
-                        <div class="input-group">
-                            <span class="input-group-addon"><i class="icon-key"></i></span>
-                            <input type="password" name="password" class="form-control" required placeholder="请输入密码">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="checkbox-inline">
-                            <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}> 记住我
-                        </label>
-                        <a href="{{ route('password.request') }}" class="pull-right">忘记密码？</a>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="icon-signin"></i> 登录</button>
-                </form>
-            </div>
-            <div class="panel-footer text-center">还没有账号？<a href="{{ route('register') }}">立即注册</a></div>
-        </div>
+        </form>
+        <div class="text-center mt-6 pt-6 border-t border-gray-50"><span class="text-sm text-gray-500">还没有账号？</span><a href="{{ route('register') }}" class="text-sm text-primary hover:underline">立即注册</a></div>
     </div>
+    <div class="bg-blue-50 rounded-xl p-4 mt-4 text-xs text-gray-500 text-center">测试账号：admin@housedeal.com / admin123</div>
 </div>
 @endsection

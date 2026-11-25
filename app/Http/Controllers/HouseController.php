@@ -8,13 +8,21 @@ use Illuminate\Http\Request;
 class HouseController extends Controller
 {
     /**
+     * Home page with featured and latest houses.
+     */
+    public function home()
+    {
+        $featured = House::featured()->latest()->limit(4)->get();
+        $houses = House::latest()->limit(8)->get();
+        return view('welcome', compact('featured', 'houses'));
+    }
+
+    /**
      * Display a listing of houses.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
-        $query = House::with('user', 'agent');
+        $query = House::with('user', 'agent', 'community');
 
         // 搜索
         if ($keyword = $request->get('keyword')) {
@@ -105,7 +113,8 @@ class HouseController extends Controller
      */
     public function show($id)
     {
-        $house = House::with('user', 'agent', 'deals')->findOrFail($id);
+        $house = House::with('user', 'agent', 'community', 'deals')->findOrFail($id);
+        $house->incrementViewCount();
         $related = House::where('city', $house->city)
             ->where('id', '!=', $house->id)
             ->latest()

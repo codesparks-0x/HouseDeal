@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: housedeal-app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - mysql
+    environment:
+      - DB_HOST=mysql
+      - DB_DATABASE=housedeal
+      - DB_USERNAME=root
+      - DB_PASSWORD=secret
+
+  mysql:
+    image: mysql:5.7
+    container_name: housedeal-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: housedeal
+      MYSQL_ROOT_PASSWORD: secret
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: housedeal-phpmyadmin
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+
+volumes:
+  mysqldata:

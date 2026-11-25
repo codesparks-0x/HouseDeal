@@ -3,148 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'HouseDeal - 房产交易平台')</title>
-    <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('font-awesome/css/font-awesome.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/matrix-style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/matrix-media.css') }}">
-    <link href="{{ asset('css/fonts_googleapis.css') }}" rel='stylesheet' type='text/css'>
-    <style>
-        .navbar-brand { font-size: 22px; font-weight: bold; color: #fff; }
-        .house-card { transition: transform 0.3s, box-shadow 0.3s; }
-        .house-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
-        .house-img { height: 200px; object-fit: cover; width: 100%; }
-        .price-tag { color: #e74c3c; font-size: 18px; font-weight: bold; }
-        .badge-status { font-size: 12px; }
-        .footer { background: #2c3e50; color: #ecf0f1; padding: 30px 0; margin-top: 40px; }
-        .footer a { color: #3498db; }
-        .search-bar { background: #34495e; padding: 20px 0; }
-        .search-bar input { border-radius: 4px; }
-    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'HouseDeal - 专业房产交易平台')</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066ff',
+                        'primary-dark': '#0052cc',
+                        'primary-light': '#e6f0ff',
+                        accent: '#ff6600',
+                        'gray-bg': '#f5f7fa',
+                    },
+                    fontFamily: {
+                        sans: ['PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
     @stack('styles')
 </head>
-<body>
+<body class="bg-gray-bg text-gray-800 font-sans antialiased">
 
-<!-- Navigation -->
-<nav class="navbar navbar-inverse" style="border-radius:0;">
-    <div class="container-fluid">
-        <div class="navbar-header">
-            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
-                <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>
-            </button>
-            <a class="navbar-brand" href="{{ route('home') }}">HouseDeal</a>
-        </div>
-        <div class="collapse navbar-collapse" id="navbar">
-            <ul class="nav navbar-nav">
-                <li class="{{ request()->routeIs('home') ? 'active' : '' }}"><a href="{{ route('home') }}">首页</a></li>
-                <li class="{{ request()->routeIs('houses.index') ? 'active' : '' }}"><a href="{{ route('houses.index') }}">二手房</a></li>
-                <li><a href="{{ route('houses.index', ['type' => 'new']) }}">新房</a></li>
-                <li><a href="{{ route('houses.index', ['type' => 'rent']) }}">租房</a></li>
-            </ul>
-            <ul class="nav navbar-nav navbar-right">
+<div id="app">
+<div class="bg-primary-dark text-white text-xs py-1.5 px-4 text-center">HouseDeal - 开箱即用的房产交易网站模板</div>
+
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+            <div class="flex items-center space-x-8">
+                <a href="{{ route('home') }}" class="text-2xl font-bold text-primary flex items-center"><i class="fa fa-home mr-1.5"></i>HouseDeal</a>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="{{ route('home') }}" class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('home') ? 'bg-primary-light text-primary' : 'text-gray-600 hover:text-primary hover:bg-gray-50' }}">首页</a>
+                    <a href="{{ route('houses.index', ['type' => 'second']) }}" class="px-3 py-2 rounded-lg text-sm font-medium {{ request('type') == 'second' ? 'bg-primary-light text-primary' : 'text-gray-600 hover:text-primary hover:bg-gray-50' }}">二手房</a>
+                    <a href="{{ route('houses.index', ['type' => 'new']) }}" class="px-3 py-2 rounded-lg text-sm font-medium {{ request('type') == 'new' ? 'bg-primary-light text-primary' : 'text-gray-600 hover:text-primary hover:bg-gray-50' }}">新房</a>
+                    <a href="{{ route('houses.index', ['type' => 'rent']) }}" class="px-3 py-2 rounded-lg text-sm font-medium {{ request('type') == 'rent' ? 'bg-primary-light text-primary' : 'text-gray-600 hover:text-primary hover:bg-gray-50' }}">租房</a>
+                    <a href="{{ route('communities.index') }}" class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('communities.*') ? 'bg-primary-light text-primary' : 'text-gray-600 hover:text-primary hover:bg-gray-50' }}">小区找房</a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
                 @guest
-                    <li><a href="{{ route('login') }}"><i class="icon-key"></i> 登录</a></li>
-                    <li><a href="{{ route('register') }}"><i class="icon-user"></i> 注册</a></li>
+                    <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-primary">登录</a>
+                    <a href="{{ route('register') }}" class="text-sm bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition">注册</a>
                 @else
-                    <li class="dropdown">
-                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                            <i class="icon icon-user"></i> {{ Auth::user()->name }} <b class="caret"></b>
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a href="{{ route('user.dashboard') }}"><i class="icon-home"></i> 个人中心</a></li>
-                            <li><a href="{{ route('user.houses') }}"><i class="icon-th-list"></i> 我的房源</a></li>
-                            <li><a href="{{ route('user.favorites') }}"><i class="icon-heart"></i> 我的收藏</a></li>
-                            @if(Auth::user()->isAdmin())
-                                <li class="divider"></li>
-                                <li><a href="{{ route('admin.index') }}"><i class="icon-cog"></i> 后台管理</a></li>
-                            @endif
-                            <li class="divider"></li>
-                            <li>
-                                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                    <a href="{{ route('user.messages') }}" class="relative text-gray-500 hover:text-primary p-2 rounded-lg hover:bg-gray-50">
+                        <i class="fa fa-bell"></i>
+                        @if(Auth::user()->unreadMessagesCount() > 0)<span class="absolute top-0 right-0 bg-accent text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">{{ Auth::user()->unreadMessagesCount() }}</span>@endif
+                    </a>
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-gray-50">
+                            <img src="{{ Auth::user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) . '&size=32' }}" class="w-8 h-8 rounded-full" alt="avatar">
+                            <span class="text-sm font-medium hidden sm:block">{{ Auth::user()->name }}</span>
+                            <i class="fa fa-angle-down text-gray-400 text-sm"></i>
+                        </button>
+                        <div class="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                            <div class="py-1.5">
+                                <div class="px-4 py-2 border-b border-gray-100">
+                                    <div class="text-sm font-medium">{{ Auth::user()->name }}</div>
+                                    <div class="text-xs text-gray-500">{{ Auth::user()->email }}</div>
+                                </div>
+                                <a href="{{ route('user.dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fa fa-tachometer w-4"></i> 个人中心</a>
+                                <a href="{{ route('user.houses') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fa fa-th-list w-4"></i> 我的房源</a>
+                                <a href="{{ route('user.favorites') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fa fa-heart w-4"></i> 我的收藏</a>
+                                <a href="{{ route('user.viewings') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fa fa-calendar w-4"></i> 看房预约</a>
+                                <a href="{{ route('user.messages') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fa fa-envelope w-4"></i> 消息中心</a>
+                                @if(Auth::user()->isAdmin())
+                                    <div class="border-t border-gray-100"></div>
+                                    <a href="{{ route('admin.index') }}" class="block px-4 py-2 text-sm text-primary font-medium hover:bg-primary-light"><i class="fa fa-cog w-4"></i> 后台管理</a>
+                                @endif
+                                <div class="border-t border-gray-100"></div>
+                                <form action="{{ route('logout') }}" method="POST">
                                     {{ csrf_field() }}
-                                    <button type="submit" class="btn btn-link" style="padding: 3px 20px;"><i class="icon-share-alt"></i> 退出</button>
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fa fa-sign-out w-4"></i> 退出登录</button>
                                 </form>
-                            </li>
-                        </ul>
-                    </li>
+                            </div>
+                        </div>
+                    </div>
                 @endguest
-            </ul>
+            </div>
         </div>
     </div>
 </nav>
 
-<!-- Search Bar -->
-<div class="search-bar">
-    <div class="container">
-        <form action="{{ route('houses.index') }}" method="GET" class="row">
-            <div class="col-md-8">
-                <input type="text" name="keyword" class="form-control input-lg" placeholder="搜索区域、小区、户型..." value="{{ request('keyword') }}">
+<div class="bg-gradient-to-r from-primary to-primary-dark text-white py-6">
+    <div class="max-w-5xl mx-auto px-4">
+        <form action="{{ route('houses.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+                <i class="fa fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" name="keyword" value="{{ request('keyword') }}" class="w-full pl-11 pr-4 py-3 rounded-xl text-gray-800 text-sm bg-white shadow-lg focus:outline-none focus:ring-2 focus:ring-accent" placeholder="搜索区域、小区、户型、关键词...">
             </div>
-            <div class="col-md-2">
-                <select name="type" class="form-control input-lg">
-                    <option value="">全部类型</option>
-                    <option value="new" {{ request('type') == 'new' ? 'selected' : '' }}>新房</option>
-                    <option value="second" {{ request('type') == 'second' ? 'selected' : '' }}>二手房</option>
-                    <option value="rent" {{ request('type') == 'rent' ? 'selected' : '' }}>租房</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary btn-lg btn-block"><i class="icon-search"></i> 搜索</button>
-            </div>
+            <select name="type" class="px-4 py-3 rounded-xl text-gray-800 text-sm bg-white shadow-lg focus:outline-none sm:w-32">
+                <option value="">全部类型</option>
+                <option value="new" {{ request('type') == 'new' ? 'selected' : '' }}>新房</option>
+                <option value="second" {{ request('type') == 'second' ? 'selected' : '' }}>二手房</option>
+                <option value="rent" {{ request('type') == 'rent' ? 'selected' : '' }}>租房</option>
+            </select>
+            <button type="submit" class="bg-accent hover:bg-orange-600 text-white px-8 py-3 rounded-xl font-medium shadow-lg transition sm:w-32"><i class="fa fa-search mr-1"></i> 搜索</button>
         </form>
-    </div>
-</div>
-
-<!-- Flash Messages -->
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible" style="margin:10px 0;">
-        <button type="button" class="close" data-dismiss="alert">&times;</button>
-        {{ session('success') }}
-    </div>
-@endif
-@if(session('error'))
-    <div class="alert alert-danger alert-dismissible" style="margin:10px 0;">
-        <button type="button" class="close" data-dismiss="alert">&times;</button>
-        {{ session('error') }}
-    </div>
-@endif
-
-<!-- Main Content -->
-<div class="container" style="margin-top: 20px; margin-bottom: 40px;">
-    @yield('content')
-</div>
-
-<!-- Footer -->
-<div class="footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6">
-                <h4>HouseDeal</h4>
-                <p>开箱即用的房产交易网站模板，基于 Laravel 5.4 构建，支持二手房、新房、租房交易管理。</p>
-                <p>MIT License &copy; {{ date('Y') }} HouseDeal</p>
-            </div>
-            <div class="col-md-3">
-                <h5>快速链接</h5>
-                <ul class="list-unstyled">
-                    <li><a href="{{ route('home') }}">首页</a></li>
-                    <li><a href="{{ route('houses.index') }}">房源列表</a></li>
-                    <li><a href="{{ route('houses.index', ['type' => 'new']) }}">新房</a></li>
-                    <li><a href="{{ route('houses.index', ['type' => 'rent']) }}">租房</a></li>
-                </ul>
-            </div>
-            <div class="col-md-3">
-                <h5>关于</h5>
-                <ul class="list-unstyled">
-                    <li><a href="https://github.com/ryanflys/HouseDeal">GitHub 项目</a></li>
-                    <li><a href="https://github.com/ryanflys/HouseDeal/issues">问题反馈</a></li>
-                </ul>
-            </div>
+        <div class="flex items-center gap-2 mt-3 text-xs text-white/80">
+            <span>热门搜索：</span>
+            @foreach(['南山区', '学区房', '地铁房', '精装三房', '刚需'] as $tag)
+                <a href="{{ route('houses.index', ['keyword' => $tag]) }}" class="hover:text-white hover:underline">{{ $tag }}</a>
+                <span class="text-white/40">|</span>
+            @endforeach
         </div>
     </div>
 </div>
 
-<script src="{{ asset('js/jquery.min.js') }}"></script>
-<script src="{{ asset('js/bootstrap.min.js') }}"></script>
+@if(session('success'))
+<div class="max-w-7xl mx-auto px-4 mt-4"><div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg flex items-center"><i class="fa fa-check-circle mr-2"></i> {{ session('success') }}</div></div>
+@endif
+@if(session('error'))
+<div class="max-w-7xl mx-auto px-4 mt-4"><div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center"><i class="fa fa-exclamation-circle mr-2"></i> {{ session('error') }}</div></div>
+@endif
+
+<main class="max-w-7xl mx-auto px-4 py-8">@yield('content')</main>
+
+<footer class="bg-gray-900 text-gray-400 mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-12">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="col-span-2">
+                <h3 class="text-white text-xl font-bold mb-3"><i class="fa fa-home mr-1"></i>HouseDeal</h3>
+                <p class="text-sm leading-relaxed">开箱即用的房产交易网站模板，支持二手房、新房、租房交易管理。基于 Laravel 构建，包含完整前后端界面、用户权限体系、经纪人管理、交易流程。</p>
+                <p class="text-xs mt-4">MIT License &copy; {{ date('Y') }} HouseDeal · <a href="https://github.com/ryanflys/HouseDeal" class="text-primary hover:underline">GitHub</a></p>
+            </div>
+            <div>
+                <h4 class="text-white font-medium mb-3">房源</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="{{ route('houses.index', ['type' => 'second']) }}" class="hover:text-white">二手房</a></li>
+                    <li><a href="{{ route('houses.index', ['type' => 'new']) }}" class="hover:text-white">新房</a></li>
+                    <li><a href="{{ route('houses.index', ['type' => 'rent']) }}" class="hover:text-white">租房</a></li>
+                    <li><a href="{{ route('communities.index') }}" class="hover:text-white">小区找房</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-medium mb-3">关于</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="https://github.com/ryanflys/HouseDeal" class="hover:text-white">GitHub 项目</a></li>
+                    <li><a href="https://github.com/ryanflys/HouseDeal/issues" class="hover:text-white">问题反馈</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>
+</div>
+
+<script>window.HouseDeal = { csrfToken: '{{ csrf_token() }}' };</script>
 @stack('scripts')
 </body>
 </html>

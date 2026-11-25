@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UsersTableSeeder::class,
             AgentsTableSeeder::class,
+            CommunitiesTableSeeder::class,
             HousesTableSeeder::class,
             DealsTableSeeder::class,
         ]);

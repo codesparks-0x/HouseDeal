@@ -1,20 +1,13 @@
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
-
 // 前台路由
-Route::get('/', 'HouseController@index')->name('home');
+Route::get('/', 'HouseController@home')->name('home');
 Route::get('/houses', 'HouseController@index')->name('houses.index');
 Route::get('/houses/{id}', 'HouseController@show')->name('houses.show');
+
+// 小区/楼盘路由
+Route::get('/communities', 'CommunityController@index')->name('communities.index');
+Route::get('/communities/{id}', 'CommunityController@show')->name('communities.show');
 
 // 认证路由
 Auth::routes();
@@ -25,6 +18,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/user/houses', 'UserController@myHouses')->name('user.houses');
     Route::get('/user/favorites', 'UserController@favorites')->name('user.favorites');
     Route::post('/user/favorites/{id}', 'UserController@toggleFavorite')->name('user.favorites.toggle');
+
+    // 看房预约
+    Route::get('/user/viewings', 'UserController@viewings')->name('user.viewings');
+    Route::post('/user/viewings/{houseId}', 'ViewingController@store')->name('user.viewings.store');
+    Route::post('/user/viewings/{id}/cancel', 'ViewingController@cancel')->name('user.viewings.cancel');
+
+    // 消息中心
+    Route::get('/user/messages', 'UserController@messages')->name('user.messages');
+    Route::post('/user/messages/{id}/read', 'MessageController@markAsRead')->name('user.messages.read');
+    Route::post('/user/messages/read-all', 'MessageController@markAllAsRead')->name('user.messages.readAll');
+
     Route::resource('user/houses', 'HouseController', ['only' => ['create', 'store', 'edit', 'update', 'destroy']]);
 });
 
@@ -35,4 +39,6 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin'], 'namespace
     Route::resource('users', 'UserController');
     Route::resource('agents', 'AgentController');
     Route::resource('deals', 'DealController');
+    Route::resource('communities', 'CommunityController');
+    Route::resource('viewings', 'ViewingController');
 });

@@ -1,42 +1,20 @@
 @extends('layouts.app')
-
 @section('title', '注册 - HouseDeal')
-
 @section('content')
-<div class="row">
-    <div class="col-md-4 col-md-offset-4" style="margin-top: 30px;">
-        <div class="panel panel-success">
-            <div class="panel-heading text-center">
-                <h3 class="panel-title" style="font-size: 20px;"><i class="icon-user-plus"></i> 用户注册</h3>
+<div class="max-w-md mx-auto mt-6">
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+        <div class="text-center mb-6"><i class="fa fa-user-plus text-5xl text-green-500 mb-2"></i><h2 class="text-xl font-bold">用户注册</h2></div>
+        <form action="{{ route('register') }}" method="POST">{{ csrf_field() }}
+            <div class="space-y-4">
+                <div><label class="text-sm text-gray-600">用户名</label><input type="text" name="name" required value="{{ old('name') }}" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入用户名"></div>
+                <div><label class="text-sm text-gray-600">邮箱</label><input type="email" name="email" required value="{{ old('email') }}" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入邮箱"></div>
+                <div><label class="text-sm text-gray-600">手机号（选填）</label><input type="text" name="phone" value="{{ old('phone') }}" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入手机号"></div>
+                <div><label class="text-sm text-gray-600">密码</label><input type="password" name="password" required class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="至少6位"></div>
+                <div><label class="text-sm text-gray-600">确认密码</label><input type="password" name="password_confirmation" required class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="再次输入密码"></div>
+                <button type="submit" class="w-full bg-green-500 text-white py-3 rounded-xl font-medium hover:bg-green-600 transition"><i class="fa fa-user-plus mr-1"></i> 注册</button>
             </div>
-            <div class="panel-body">
-                <form action="{{ route('register') }}" method="POST">
-                    {{ csrf_field() }}
-                    <div class="form-group">
-                        <label>用户名</label>
-                        <input type="text" name="name" class="form-control" required value="{{ old('name') }}" placeholder="请输入用户名">
-                    </div>
-                    <div class="form-group">
-                        <label>邮箱</label>
-                        <input type="email" name="email" class="form-control" required value="{{ old('email') }}" placeholder="请输入邮箱">
-                    </div>
-                    <div class="form-group">
-                        <label>手机号（选填）</label>
-                        <input type="text" name="phone" class="form-control" value="{{ old('phone') }}" placeholder="请输入手机号">
-                    </div>
-                    <div class="form-group">
-                        <label>密码</label>
-                        <input type="password" name="password" class="form-control" required placeholder="请输入密码（至少6位）">
-                    </div>
-                    <div class="form-group">
-                        <label>确认密码</label>
-                        <input type="password" name="password_confirmation" class="form-control" required placeholder="请再次输入密码">
-                    </div>
-                    <button type="submit" class="btn btn-success btn-block btn-lg"><i class="icon-ok"></i> 注册</button>
-                </form>
-            </div>
-            <div class="panel-footer text-center">已有账号？<a href="{{ route('login') }}">立即登录</a></div>
-        </div>
+        </form>
+        <div class="text-center mt-6 pt-6 border-t border-gray-50"><span class="text-sm text-gray-500">已有账号？</span><a href="{{ route('login') }}" class="text-sm text-primary hover:underline">立即登录</a></div>
     </div>
 </div>
 @endsection

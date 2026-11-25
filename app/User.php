@@ -66,4 +66,28 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(House::class, 'favorites')->withTimestamps();
     }
+
+    /**
+     * Messages sent to this user.
+     */
+    public function messages()
+    {
+        return $this->hasMany(Message::class)->latest();
+    }
+
+    /**
+     * Unread messages count.
+     */
+    public function unreadMessagesCount()
+    {
+        return $this->messages()->unread()->count();
+    }
+
+    /**
+     * Viewings scheduled by this user.
+     */
+    public function viewings()
+    {
+        return $this->hasMany(Viewing::class)->latest();
+    }
 }

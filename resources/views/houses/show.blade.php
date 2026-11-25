@@ -1,163 +1,112 @@
 @extends('layouts.app')
-
 @section('title', $house->title . ' - HouseDeal')
 
 @section('content')
-<div class="row">
-    <div class="col-md-8">
-        <!-- Main Image -->
-        <div style="margin-bottom: 20px;">
-            <img src="{{ $house->cover }}" alt="{{ $house->title }}" style="width: 100%; height: 400px; object-fit: cover; border-radius: 8px;">
-        </div>
-
-        <!-- Image Gallery -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2 space-y-6">
+    <div class="bg-white rounded-xl overflow-hidden shadow-sm">
+        <img src="{{ $house->cover }}" class="w-full h-96 object-cover">
         @if(is_array($house->images) && count($house->images) > 1)
-        <div class="row" style="margin-bottom: 20px;">
-            @foreach($house->images as $img)
-            <div class="col-md-3 col-sm-4 col-xs-6" style="margin-bottom: 10px;">
-                <img src="{{ $img }}" alt="" style="width: 100%; height: 100px; object-fit: cover; border-radius: 4px;">
-            </div>
+        <div class="flex gap-2 p-4 overflow-x-auto">
+            @foreach($house->images as $img)<img src="{{ $img }}" class="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80 transition flex-shrink-0">@endforeach
+        </div>
+        @endif
+    </div>
+
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+        <h2 class="text-lg font-bold mb-4"><i class="fa fa-info-circle text-primary mr-2"></i>房源信息</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">户型</div><div class="font-medium">{{ $house->room_layout }}</div></div>
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">面积</div><div class="font-medium">{{ $house->area }}㎡</div></div>
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">朝向</div><div class="font-medium">{{ $house->orientation ?? '-' }}</div></div>
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">楼层</div><div class="font-medium">{{ $house->floor ?? '-' }}/{{ $house->total_floor ?? '-' }}</div></div>
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">装修</div><div class="font-medium">{{ $house->decoration ?? '-' }}</div></div>
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">类型</div><div class="font-medium">{{ $house->type_label }}</div></div>
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">单价</div><div class="font-medium text-accent">{{ $house->unit_price }}</div></div>
+            <div class="text-center p-3 bg-gray-50 rounded-lg"><div class="text-xs text-gray-500 mb-1">浏览</div><div class="font-medium">{{ $house->view_count ?? 0 }}</div></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-gray-50"><div class="text-xs text-gray-500 mb-1">地址</div><div class="text-sm">{{ $house->city ?? '' }} {{ $house->district ?? '' }} {{ $house->address ?? '-' }}</div></div>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+        <h2 class="text-lg font-bold mb-4"><i class="fa fa-file-text-o text-primary mr-2"></i>房源描述</h2>
+        <p class="text-sm leading-relaxed text-gray-600 whitespace-pre-line">{{ $house->description }}</p>
+    </div>
+
+    @if($house->latitude && $house->longitude)
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+        <h2 class="text-lg font-bold mb-4"><i class="fa fa-map-marker text-primary mr-2"></i>位置周边</h2>
+        <div class="bg-gray-100 rounded-lg h-64 flex items-center justify-center text-gray-400">
+            <div class="text-center"><i class="fa fa-map-o text-4xl mb-2"></i><p class="text-sm">地图加载中（集成高德/百度地图 API 后显示）</p><p class="text-xs mt-1">{{ $house->latitude }}, {{ $house->longitude }}</p></div>
+        </div>
+    </div>
+    @endif
+
+    @if($related->isNotEmpty())
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+        <h2 class="text-lg font-bold mb-4"><i class="fa fa-th text-primary mr-2"></i>相关房源</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            @foreach($related as $item)
+            <a href="{{ route('houses.show', $item->id) }}" class="group">
+                <img src="{{ $item->cover }}" class="w-full h-32 object-cover rounded-lg group-hover:opacity-80 transition">
+                <h4 class="text-sm mt-2 truncate group-hover:text-primary">{{ $item->title }}</h4>
+                <span class="text-accent font-bold text-sm">{{ $item->formatted_price }}</span>
+            </a>
             @endforeach
         </div>
-        @endif
-
-        <!-- House Info -->
-        <div class="panel panel-default">
-            <div class="panel-heading"><h3 class="panel-title"><i class="icon-info-sign"></i> 房源信息</h3></div>
-            <div class="panel-body">
-                <table class="table table-bordered">
-                    <tbody>
-                        <tr>
-                            <td style="width: 15%;"><strong>户型</strong></td>
-                            <td>{{ $house->bedrooms }}室{{ $house->living_rooms }}厅{{ $house->bathrooms }}卫</td>
-                            <td style="width: 15%;"><strong>面积</strong></td>
-                            <td>{{ $house->area }} ㎡</td>
-                        </tr>
-                        <tr>
-                            <td><strong>楼层</strong></td>
-                            <td>{{ $house->floor ?? '-' }} / {{ $house->total_floor ?? '-' }} 层</td>
-                            <td><strong>朝向</strong></td>
-                            <td>{{ $house->orientation ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td><strong>装修</strong></td>
-                            <td>{{ $house->decoration ?? '-' }}</td>
-                            <td><strong>类型</strong></td>
-                            <td>
-                                @if($house->type === 'new') 新房
-                                @elseif($house->type === 'second') 二手房
-                                @elseif($house->type === 'rent') 租房
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>城市</strong></td>
-                            <td>{{ $house->city ?? '-' }}</td>
-                            <td><strong>区域</strong></td>
-                            <td>{{ $house->district ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td><strong>地址</strong></td>
-                            <td colspan="3">{{ $house->address ?? '-' }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Description -->
-        <div class="panel panel-default">
-            <div class="panel-heading"><h3 class="panel-title"><i class="icon-file-text"></i> 房源描述</h3></div>
-            <div class="panel-body">
-                <p style="line-height: 1.8;">{{ nl2br(e($house->description)) }}</p>
-            </div>
-        </div>
     </div>
-
-    <!-- Sidebar -->
-    <div class="col-md-4">
-        <!-- Price Card -->
-        <div class="panel panel-primary">
-            <div class="panel-heading">
-                <h3 class="panel-title text-center" style="font-size: 24px;">
-                    @if($house->type === 'rent')
-                        {{ number_format($house->rent_price) }} 元/月
-                    @else
-                        {{ $house->formatted_price }}
-                    @endif
-                </h3>
-            </div>
-            <div class="panel-body text-center">
-                @if($house->status === 'sale')
-                    <span class="label label-success" style="font-size: 14px;">在售中</span>
-                @elseif($house->status === 'sold')
-                    <span class="label label-danger" style="font-size: 14px;">已售</span>
-                @elseif($house->status === 'rent')
-                    <span class="label label-info" style="font-size: 14px;">出租中</span>
-                @endif
-
-                @auth
-                    <div style="margin-top: 15px;">
-                        @if(auth()->user()->favorites()->where('house_id', $house->id)->exists())
-                            <form action="{{ route('user.favorites.toggle', $house->id) }}" method="POST">
-                                {{ csrf_field() }}
-                                <button type="submit" class="btn btn-warning btn-block"><i class="icon-heart"></i> 取消收藏</button>
-                            </form>
-                        @else
-                            <form action="{{ route('user.favorites.toggle', $house->id) }}" method="POST">
-                                {{ csrf_field() }}
-                                <button type="submit" class="btn btn-default btn-block"><i class="icon-heart-empty"></i> 收藏房源</button>
-                            </form>
-                        @endif
-                    </div>
-                @endauth
-            </div>
-        </div>
-
-        <!-- Agent Info -->
-        @if($house->agent)
-        <div class="panel panel-default">
-            <div class="panel-heading"><h3 class="panel-title"><i class="icon-user"></i> 经纪人信息</h3></div>
-            <div class="panel-body text-center">
-                <img src="{{ $house->agent->avatar ?? '/img/demo/av2.jpg' }}" alt="" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 10px;">
-                <h4>{{ $house->agent->name }}</h4>
-                <p class="text-muted">{{ $house->agent->agency ?? '' }}</p>
-                <p><i class="icon-phone"></i> {{ $house->agent->phone ?? '联系方式' }}</p>
-                <p><span class="label label-warning">{{ $house->agent->formatted_rating }}</span></p>
-            </div>
-        </div>
-        @endif
-
-        <!-- Contact -->
-        <div class="panel panel-success">
-            <div class="panel-heading"><h3 class="panel-title text-center"><i class="icon-phone-sign"></i> 联系看房</h3></div>
-            <div class="panel-body text-center">
-                <p style="font-size: 16px;">如有意向，请联系经纪人预约看房</p>
-                <a href="tel:{{ $house->agent->phone ?? $house->user->phone ?? '' }}" class="btn btn-success btn-lg btn-block">
-                    <i class="icon-phone"></i> 立即联系
-                </a>
-            </div>
-        </div>
-    </div>
+    @endif
 </div>
 
-<!-- Related Houses -->
-@if($related->isNotEmpty())
-<h3 style="margin-top: 40px; margin-bottom: 20px;"><i class="icon-th"></i> 相关房源</h3>
-<div class="row">
-    @foreach($related as $house)
-    <div class="col-md-3 col-sm-6" style="margin-bottom: 20px;">
-        <div class="house-card thumbnail" style="margin-bottom: 0;">
-            <img src="{{ $house->cover }}" class="house-img" alt="{{ $house->title }}">
-            <div class="caption">
-                <h5 style="height: 40px; overflow: hidden;">
-                    <a href="{{ route('houses.show', $house->id) }}">{{ $house->title }}</a>
-                </h5>
-                <p class="price-tag">{{ $house->formatted_price }}</p>
-            </div>
+<div class="space-y-4">
+    <div class="bg-gradient-to-br from-primary to-primary-dark text-white rounded-xl p-6 shadow-lg text-center">
+        <div class="text-3xl font-bold">{{ $house->type === 'rent' ? number_format($house->rent_price) . ' 元/月' : $house->formatted_price }}</div>
+        @if($house->type !== 'rent')<div class="text-sm text-white/80 mt-1">单价 {{ $house->unit_price }}</div>@endif
+        <div class="mt-4">
+            @if($house->status === 'sale')<span class="bg-green-500 text-white text-sm px-3 py-1 rounded-full">在售中</span>
+            @elseif($house->status === 'sold')<span class="bg-gray-600 text-white text-sm px-3 py-1 rounded-full">已售</span>
+            @elseif($house->status === 'rent')<span class="bg-blue-500 text-white text-sm px-3 py-1 rounded-full">出租中</span>@endif
         </div>
     </div>
-    @endforeach
+
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+        @auth
+        @if(auth()->user()->favorites()->where('house_id', $house->id)->exists())
+            <form action="{{ route('user.favorites.toggle', $house->id) }}" method="POST">{{ csrf_field() }}<button class="w-full bg-accent text-white py-3 rounded-xl font-medium hover:bg-orange-600 transition mb-3"><i class="fa fa-heart mr-1"></i> 已收藏</button></form>
+        @else
+            <form action="{{ route('user.favorites.toggle', $house->id) }}" method="POST">{{ csrf_field() }}<button class="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition mb-3"><i class="fa fa-heart-o mr-1"></i> 收藏房源</button></form>
+        @endif
+        @else<a href="{{ route('login') }}" class="block w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition mb-3 text-center"><i class="fa fa-heart-o mr-1"></i> 登录后收藏</a>@endauth
+
+        @if($house->agent)
+        <div class="flex items-center space-x-3 py-3 border-t border-gray-50">
+            <img src="{{ $house->agent->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($house->agent->name) . '&size=48' }}" class="w-12 h-12 rounded-full">
+            <div class="flex-1"><div class="font-medium">{{ $house->agent->name }}</div><div class="text-xs text-gray-500">{{ $house->agent->agency ?? '' }}</div><div class="text-xs text-accent">{{ $house->agent->formatted_rating }}</div></div>
+        </div>
+        @endif
+
+        @auth
+        <button onclick="document.getElementById('viewing-modal').classList.remove('hidden')" class="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition mt-3"><i class="fa fa-calendar mr-1"></i> 预约看房</button>
+        @else<a href="{{ route('login') }}" class="block w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition mt-3 text-center"><i class="fa fa-phone mr-1"></i> 登录后联系</a>@endauth
+    </div>
+</div>
+</div>
+
+@auth
+<div id="viewing-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold">预约看房</h3><button onclick="document.getElementById('viewing-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times text-xl"></i></button></div>
+        <form action="{{ route('user.viewings.store', $house->id) }}" method="POST">
+            {{ csrf_field() }}
+            <div class="space-y-3">
+                <div><label class="text-sm text-gray-600">姓名</label><input type="text" name="name" required value="{{ Auth::user()->name }}" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm mt-1"></div>
+                <div><label class="text-sm text-gray-600">手机</label><input type="text" name="phone" required value="{{ Auth::user()->phone ?? '' }}" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm mt-1"></div>
+                <div><label class="text-sm text-gray-600">看房时间</label><input type="datetime-local" name="appointment_time" required class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm mt-1"></div>
+                <div><label class="text-sm text-gray-600">备注</label><textarea name="remark" rows="2" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm mt-1" placeholder="可选"></textarea></div>
+            </div>
+            <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition mt-4">提交预约</button>
+        </form>
+    </div>
 </div>
 @endif
 @endsection

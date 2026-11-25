@@ -63,4 +63,22 @@ class UserController extends Controller
         $user->favorites()->attach($id);
         return redirect()->back()->with('success', '收藏成功');
     }
+
+    /**
+     * My viewing appointments.
+     */
+    public function viewings()
+    {
+        $viewings = auth()->user()->viewings()->with('house', 'agent')->latest()->paginate(10);
+        return view('user.viewings', compact('viewings'));
+    }
+
+    /**
+     * My messages.
+     */
+    public function messages()
+    {
+        $messages = auth()->user()->messages()->with('fromUser')->latest()->paginate(15);
+        return view('user.messages', compact('messages'));
+    }
 }
