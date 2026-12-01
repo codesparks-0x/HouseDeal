@@ -54,13 +54,15 @@ class HouseApiController extends Controller
 
     public function update(Request $request, $id)
     {
-        $house = $this->houseService->update($id, $request->all());
+        // 仅允许更新本人发布的房源，防止越权
+        $house = $this->houseService->updateForUser((int) $id, $request->all(), $request->user()->id);
         return response()->json(['success' => true, 'data' => $house]);
     }
 
     public function destroy(Request $request, $id)
     {
-        $this->houseService->delete($id);
+        // 仅允许删除本人发布的房源，防止越权
+        $this->houseService->deleteForUser((int) $id, $request->user()->id);
         return response()->json(['success' => true, 'message' => '已删除']);
     }
 }

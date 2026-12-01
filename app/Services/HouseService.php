@@ -86,10 +86,12 @@ class HouseService extends BaseService
     }
 
     /**
-     * 更新房源
+     * 更新房源（仅限管理员/内部使用，不做归属校验）
      */
     public function update(int $id, array $data): House
     {
+        // 归属字段不允许通过更新请求修改，防止篡改房源归属
+        unset($data['user_id']);
         $house = House::findOrFail($id);
         if (isset($data['images']) && is_string($data['images'])) {
             $data['images'] = $this->resolveImages($data['images']);
@@ -99,11 +101,29 @@ class HouseService extends BaseService
     }
 
     /**
-     * 删除房源（软删除）
+     * 更新本人发布的房源（带归属校验，越权时抛 ModelNotFoundException → 404）
+     */
+    public function updateForUser(int $id, array $data, int $userId): House
+    {
+        House::where('user_id', $userId)->findOrFail($id);
+        return $this->update($id, $data);
+    }
+
+    /**
+     * 删除房源（软删除，仅限管理员/内部使用）
      */
     public function delete(int $id): bool
     {
         return House::findOrFail($id)->delete();
+    }
+
+    /**
+     * 删除本人发布的房源（带归属校验，越权时抛 ModelNotFoundException → 404）
+     */
+    public function deleteForUser(int $id, int $userId): bool
+    {
+        $house = House::where('user_id', $userId)->findOrFail($id);
+        return $house->delete();
     }
 
     // --- private helpers ---

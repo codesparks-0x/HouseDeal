@@ -130,7 +130,17 @@
             <div class="col-span-2">
                 <h3 class="text-white text-xl font-bold mb-3"><i class="fa fa-home mr-1"></i>{{ $site['name'] }}</h3>
                 <p class="text-sm leading-relaxed">{{ $site['slogan'] }}，支持二手房、新房、租房交易管理。基于 Laravel 构建，包含完整前后端界面、用户权限体系、经纪人管理、交易流程。</p>
-                <p class="text-xs mt-4">MIT License &copy; {{ date('Y') }} {{ $site['name'] }}@if($site['github']) · <a href="{{ $site['github'] }}" class="text-primary hover:underline">GitHub</a>@endif
+                @if($site['github'])
+                <!-- 页脚开源标识（GVA 生态思路：指向开源信息页，形成开源生态闭环） -->
+                <a href="{{ route('opensource.info') }}" class="inline-flex items-center gap-2 mt-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-2 transition group">
+                    <i class="fa fa-github text-white text-base group-hover:text-primary transition"></i>
+                    <span class="text-xs leading-tight">
+                        <span class="block text-gray-400">本站由 <span class="text-white font-medium">{{ $site['name'] }}</span> 开源驱动</span>
+                        <span class="block text-gray-500 text-[10px]">MIT License · 点击了解开源生态</span>
+                    </span>
+                </a>
+                @endif
+                <p class="text-xs mt-3">MIT License &copy; {{ date('Y') }} {{ $site['name'] }}@if($site['github']) · <a href="{{ $site['github'] }}" class="text-primary hover:underline">GitHub</a>@endif
                 @if($site['beian']) · <a href="https://beian.miit.gov.cn" class="hover:text-white" target="_blank" rel="noopener">{{ $site['beian'] }}</a>@endif</p>
             </div>
             <div>
@@ -149,6 +159,8 @@
                     <li><a href="{{ $site['github'] }}" class="hover:text-white">GitHub 项目</a></li>
                     <li><a href="{{ $site['github'] }}/issues" class="hover:text-white">问题反馈</a></li>
                     @endif
+                    <li><a href="{{ route('opensource.info') }}" class="hover:text-white">开源信息页</a></li>
+                    <li><a href="{{ route('opensource.showcase') }}" class="hover:text-white">开源案例广场</a></li>
                 </ul>
             </div>
         </div>

@@ -126,7 +126,8 @@ class HouseController extends Controller
      */
     public function destroy($id)
     {
-        $this->houseService->delete($id);
+        // 仅允许删除本人发布的房源，防止越权
+        $this->houseService->deleteForUser((int) $id, (int) auth()->id());
         return redirect()->back()->with('success', '房源已删除');
     }
 }
