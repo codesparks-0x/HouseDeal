@@ -33,9 +33,8 @@ class House extends Model
         'latitude'    => 'decimal:7',
         'longitude'   => 'decimal:7',
         'view_count'  => 'integer',
+        'deleted_at'  => 'datetime',
     ];
-
-    protected $dates = ['deleted_at'];
 
     /**
      * The community (楼盘) this house belongs to.

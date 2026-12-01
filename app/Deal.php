@@ -20,7 +20,11 @@ class Deal extends Model
         'deal_price', 'status', 'deal_type', 'signed_at',
     ];
 
-    protected $dates = ['signed_at', 'deleted_at'];
+    protected $casts = [
+        'deal_price' => 'integer',
+        'signed_at'  => 'datetime',
+        'deleted_at' => 'datetime',
+    ];
 
     /**
      * The house involved in this deal.

@@ -14,7 +14,10 @@ class Agent extends Model
         'license_no', 'avatar', 'description', 'rating',
     ];
 
-    protected $dates = ['deleted_at'];
+    protected $casts = [
+        'rating'     => 'float',
+        'deleted_at' => 'datetime',
+    ];
 
     /**
      * The associated user account.

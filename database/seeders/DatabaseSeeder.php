@@ -1,0 +1,23 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $this->call([
+            UsersTableSeeder::class,
+            AgentsTableSeeder::class,
+            CommunitiesTableSeeder::class,
+            HousesTableSeeder::class,
+            DealsTableSeeder::class,
+            ShowcaseSeeder::class,
+        ]);
+    }
+}

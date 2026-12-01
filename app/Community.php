@@ -22,9 +22,8 @@ class Community extends Model
         'longitude'    => 'decimal:7',
         'green_rate'   => 'decimal:2',
         'avg_price'    => 'integer',
+        'deleted_at'   => 'datetime',
     ];
-
-    protected $dates = ['deleted_at'];
 
     /**
      * Houses in this community.

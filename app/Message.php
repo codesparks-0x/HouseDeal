@@ -19,10 +19,9 @@ class Message extends Model
     ];
 
     protected $casts = [
-        'is_read' => 'boolean',
+        'is_read'    => 'boolean',
+        'deleted_at' => 'datetime',
     ];
-
-    protected $dates = ['deleted_at'];
 
     public function user()
     {

@@ -19,7 +19,10 @@ class Viewing extends Model
         'status', 'name', 'phone', 'remark',
     ];
 
-    protected $dates = ['appointment_time', 'deleted_at'];
+    protected $casts = [
+        'appointment_time' => 'datetime',
+        'deleted_at'       => 'datetime',
+    ];
 
     public function house()
     {

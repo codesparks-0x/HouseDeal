@@ -1,16 +1,16 @@
 <?php
 
-use Illuminate\Database\Seeder;
+namespace Database\Seeders;
+
 use App\User;
+use Illuminate\Database\Seeder;
 
 class UsersTableSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     *
-     * @return void
      */
-    public function run()
+    public function run(): void
     {
         // Admin
         User::create([
@@ -32,9 +32,17 @@ class UsersTableSeeder extends Seeder
             'avatar'   => '/img/demo/av2.jpg',
         ]);
 
-        // Regular users
-        factory(User::class, 5)->create()->each(function ($user) {
-            $user->update(['role' => User::ROLE_USER]);
-        });
+        // Regular users（替代旧 factory() 用法）
+        $avatars = ['/img/demo/av3.jpg', '/img/demo/av4.jpg', '/img/demo/av5.jpg'];
+        for ($i = 1; $i <= 5; $i++) {
+            User::create([
+                'name'     => "测试用户{$i}",
+                'email'    => "user{$i}@housedeal.com",
+                'password' => bcrypt('user123'),
+                'phone'    => '13800000'.str_pad($i + 2, 3, '0', STR_PAD_LEFT),
+                'role'     => User::ROLE_USER,
+                'avatar'   => $avatars[$i % 3],
+            ]);
+        }
     }
 }
