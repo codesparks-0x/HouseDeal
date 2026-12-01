@@ -3,17 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\House;
+use App\Services\HouseService;
 use Illuminate\Http\Request;
 
 class HouseController extends Controller
 {
+    protected $houseService;
+
+    public function __construct(HouseService $houseService)
+    {
+        $this->houseService = $houseService;
+    }
+
     /**
      * Home page with featured and latest houses.
      */
     public function home()
     {
-        $featured = House::featured()->latest()->limit(4)->get();
-        $houses = House::latest()->limit(8)->get();
+        $featured = $this->houseService->getFeatured(4);
+        $houses   = $this->houseService->getLatest(8);
         return view('welcome', compact('featured', 'houses'));
     }
 
@@ -22,47 +30,14 @@ class HouseController extends Controller
      */
     public function index(Request $request)
     {
-        $query = House::with('user', 'agent', 'community');
-
-        // 搜索
-        if ($keyword = $request->get('keyword')) {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('title', 'like', "%{$keyword}%")
-                  ->orWhere('description', 'like', "%{$keyword}%")
-                  ->orWhere('address', 'like', "%{$keyword}%")
-                  ->orWhere('city', 'like', "%{$keyword}%")
-                  ->orWhere('district', 'like', "%{$keyword}%");
-            });
-        }
-
-        // 类型筛选
-        if ($type = $request->get('type')) {
-            $query->where('type', $type);
-        }
-
-        // 状态筛选
-        if ($status = $request->get('status')) {
-            $query->where('status', $status);
-        }
-
-        // 价格区间
-        if ($minPrice = $request->get('min_price')) {
-            $query->where('price', '>=', $minPrice);
-        }
-        if ($maxPrice = $request->get('max_price')) {
-            $query->where('price', '<=', $maxPrice);
-        }
-
-        $houses = $query->latest()->paginate(12);
-        $featured = House::featured()->latest()->limit(4)->get();
-
+        $filters  = $request->only(['keyword', 'type', 'status', 'min_price', 'max_price']);
+        $houses   = $this->houseService->search($filters, 12);
+        $featured = $this->houseService->getFeatured(4);
         return view('houses.index', compact('houses', 'featured'));
     }
 
     /**
      * Show the form for creating a new house.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function create()
     {
@@ -71,9 +46,6 @@ class HouseController extends Controller
 
     /**
      * Store a newly created house.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
     {
@@ -96,39 +68,22 @@ class HouseController extends Controller
             'decoration'    => 'nullable|string|max:20',
         ]);
 
-        $data = $request->all();
-        $data['user_id'] = auth()->id();
-        $data['images'] = $request->has('images') ? explode(',', $request->get('images')) : ['/img/demo/gallery-boxed.jpg'];
-
-        House::create($data);
-
+        $this->houseService->create($request->all(), auth()->id());
         return redirect()->route('user.houses')->with('success', '房源发布成功');
     }
 
     /**
      * Display the specified house.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function show($id)
     {
-        $house = House::with('user', 'agent', 'community', 'deals')->findOrFail($id);
-        $house->incrementViewCount();
-        $related = House::where('city', $house->city)
-            ->where('id', '!=', $house->id)
-            ->latest()
-            ->limit(4)
-            ->get();
-
+        $house   = $this->houseService->getDetail($id);
+        $related = $this->houseService->getRelated($house);
         return view('houses.show', compact('house', 'related'));
     }
 
     /**
      * Show the form for editing the specified house.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function edit($id)
     {
@@ -138,15 +93,9 @@ class HouseController extends Controller
 
     /**
      * Update the specified house.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
     {
-        $house = House::findOrFail($id);
-
         $this->validate($request, [
             'title'         => 'required|string|max:255',
             'description'   => 'nullable|string',
@@ -166,21 +115,16 @@ class HouseController extends Controller
             'decoration'    => 'nullable|string|max:20',
         ]);
 
-        $data = $request->all();
-        $house->update($data);
-
+        $this->houseService->update($id, $request->all());
         return redirect()->route('user.houses')->with('success', '房源更新成功');
     }
 
     /**
      * Remove the specified house.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function destroy($id)
     {
-        House::findOrFail($id)->delete();
+        $this->houseService->delete($id);
         return redirect()->back()->with('success', '房源已删除');
     }
 }

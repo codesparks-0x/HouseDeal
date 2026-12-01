@@ -2,66 +2,55 @@
 
 namespace App\Http\Controllers;
 
-use App\House;
+use App\Services\UserService;
+use App\Services\ViewingService;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+    protected $userService;
+    protected $viewingService;
+
+    public function __construct(UserService $userService, ViewingService $viewingService)
+    {
+        $this->userService    = $userService;
+        $this->viewingService = $viewingService;
+    }
+
     /**
      * User dashboard.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function dashboard()
     {
-        $user = auth()->user();
-        $houseCount = $user->houses()->count();
-        $favoriteCount = $user->favorites()->count();
-        $recentHouses = $user->houses()->latest()->limit(5)->get();
-
-        return view('user.dashboard', compact('user', 'houseCount', 'favoriteCount', 'recentHouses'));
+        $data = $this->userService->getDashboardData(auth()->user());
+        return view('user.dashboard', $data);
     }
 
     /**
      * My houses.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function myHouses()
     {
-        $houses = auth()->user()->houses()->latest()->paginate(10);
+        $houses = $this->userService->myHouses(auth()->user(), 10);
         return view('user.houses', compact('houses'));
     }
 
     /**
      * My favorites.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function favorites()
     {
-        $houses = auth()->user()->favorites()->latest()->paginate(10);
+        $houses = $this->userService->myFavorites(auth()->user(), 10);
         return view('user.favorites', compact('houses'));
     }
 
     /**
      * Toggle favorite.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function toggleFavorite($id)
     {
-        $house = House::findOrFail($id);
-        $user = auth()->user();
-
-        if ($user->favorites()->where('house_id', $id)->exists()) {
-            $user->favorites()->detach($id);
-            return redirect()->back()->with('success', '已取消收藏');
-        }
-
-        $user->favorites()->attach($id);
-        return redirect()->back()->with('success', '收藏成功');
+        $favorited = $this->userService->toggleFavorite(auth()->user(), $id);
+        return redirect()->back()->with('success', $favorited ? '收藏成功' : '已取消收藏');
     }
 
     /**
@@ -69,7 +58,7 @@ class UserController extends Controller
      */
     public function viewings()
     {
-        $viewings = auth()->user()->viewings()->with('house', 'agent')->latest()->paginate(10);
+        $viewings = $this->viewingService->listForUser(auth()->id(), 10);
         return view('user.viewings', compact('viewings'));
     }
 
@@ -78,7 +67,7 @@ class UserController extends Controller
      */
     public function messages()
     {
-        $messages = auth()->user()->messages()->with('fromUser')->latest()->paginate(15);
+        $messages = $this->userService->myMessages(auth()->user(), 15);
         return view('user.messages', compact('messages'));
     }
 }

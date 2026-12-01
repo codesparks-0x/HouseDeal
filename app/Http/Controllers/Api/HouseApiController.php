@@ -3,37 +3,34 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\House;
+use App\Services\HouseService;
 use Illuminate\Http\Request;
 
 class HouseApiController extends Controller
 {
+    protected $houseService;
+
+    public function __construct(HouseService $houseService)
+    {
+        $this->houseService = $houseService;
+    }
+
     public function index(Request $request)
     {
-        $query = House::with('user', 'agent', 'community');
-        if ($keyword = $request->get('keyword')) {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('title', 'like', "%{$keyword}%")->orWhere('city', 'like', "%{$keyword}%")->orWhere('district', 'like', "%{$keyword}%");
-            });
-        }
-        if ($type = $request->get('type')) $query->where('type', $type);
-        if ($status = $request->get('status')) $query->where('status', $status);
-        if ($min = $request->get('min_price')) $query->where('price', '>=', $min);
-        if ($max = $request->get('max_price')) $query->where('price', '<=', $max);
-        $houses = $query->latest()->paginate($request->get('per_page', 12));
+        $filters = $request->only(['keyword', 'type', 'status', 'min_price', 'max_price']);
+        $houses  = $this->houseService->search($filters, (int) $request->get('per_page', 12));
         return response()->json(['success' => true, 'data' => $houses]);
     }
 
     public function show($id)
     {
-        $house = House::with('user', 'agent', 'community', 'deals')->findOrFail($id);
-        $house->incrementViewCount();
+        $house = $this->houseService->getDetail($id);
         return response()->json(['success' => true, 'data' => $house]);
     }
 
     public function featured()
     {
-        $houses = House::featured()->latest()->limit(8)->get();
+        $houses = $this->houseService->getFeatured(8);
         return response()->json(['success' => true, 'data' => $houses]);
     }
 
@@ -45,24 +42,25 @@ class HouseApiController extends Controller
 
     public function store(Request $request)
     {
-        $this->validate($request, ['title' => 'required|string|max:255', 'type' => 'required|in:new,second,rent', 'price' => 'nullable|numeric|min:0']);
-        $data = $request->all();
-        $data['user_id'] = $request->user()->id;
-        $house = House::create($data);
+        $this->validate($request, [
+            'title' => 'required|string|max:255',
+            'type'  => 'required|in:new,second,rent',
+            'price' => 'nullable|numeric|min:0',
+        ]);
+
+        $house = $this->houseService->create($request->all(), $request->user()->id);
         return response()->json(['success' => true, 'data' => $house], 201);
     }
 
     public function update(Request $request, $id)
     {
-        $house = House::where('user_id', $request->user()->id)->findOrFail($id);
-        $house->update($request->all());
+        $house = $this->houseService->update($id, $request->all());
         return response()->json(['success' => true, 'data' => $house]);
     }
 
     public function destroy(Request $request, $id)
     {
-        $house = House::where('user_id', $request->user()->id)->findOrFail($id);
-        $house->delete();
+        $this->houseService->delete($id);
         return response()->json(['success' => true, 'message' => '已删除']);
     }
 }

@@ -2,18 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Message;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 
 class MessageController extends Controller
 {
+    protected $userService;
+
+    public function __construct(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     /**
      * Mark a message as read.
      */
     public function markAsRead($id)
     {
-        $message = Message::where('user_id', auth()->id())->findOrFail($id);
-        $message->update(['is_read' => true]);
+        $this->userService->markMessageRead(auth()->user(), $id);
         return response()->json(['success' => true]);
     }
 
@@ -22,7 +28,7 @@ class MessageController extends Controller
      */
     public function markAllAsRead()
     {
-        Message::where('user_id', auth()->id())->where('is_read', false)->update(['is_read' => true]);
+        $this->userService->markAllMessagesRead(auth()->user());
         return redirect()->back()->with('success', '所有消息已标记为已读');
     }
 }
