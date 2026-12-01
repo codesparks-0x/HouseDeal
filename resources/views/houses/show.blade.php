@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $house->title . ' - HouseDeal')
+@section('title', $house->title . ' - ' . config('site.name'))
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -70,13 +70,13 @@
     </div>
 
     <div class="bg-white rounded-xl p-6 shadow-sm">
-        @auth
+        @if (auth()->check())
         @if(auth()->user()->favorites()->where('house_id', $house->id)->exists())
             <form action="{{ route('user.favorites.toggle', $house->id) }}" method="POST">{{ csrf_field() }}<button class="w-full bg-accent text-white py-3 rounded-xl font-medium hover:bg-orange-600 transition mb-3"><i class="fa fa-heart mr-1"></i> 已收藏</button></form>
         @else
             <form action="{{ route('user.favorites.toggle', $house->id) }}" method="POST">{{ csrf_field() }}<button class="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition mb-3"><i class="fa fa-heart-o mr-1"></i> 收藏房源</button></form>
         @endif
-        @else<a href="{{ route('login') }}" class="block w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition mb-3 text-center"><i class="fa fa-heart-o mr-1"></i> 登录后收藏</a>@endauth
+        @else<a href="{{ route('login') }}" class="block w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition mb-3 text-center"><i class="fa fa-heart-o mr-1"></i> 登录后收藏</a>@endif
 
         @if($house->agent)
         <div class="flex items-center space-x-3 py-3 border-t border-gray-50">
@@ -85,14 +85,14 @@
         </div>
         @endif
 
-        @auth
+        @if (auth()->check())
         <button onclick="document.getElementById('viewing-modal').classList.remove('hidden')" class="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition mt-3"><i class="fa fa-calendar mr-1"></i> 预约看房</button>
-        @else<a href="{{ route('login') }}" class="block w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition mt-3 text-center"><i class="fa fa-phone mr-1"></i> 登录后联系</a>@endauth
+        @else<a href="{{ route('login') }}" class="block w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition mt-3 text-center"><i class="fa fa-phone mr-1"></i> 登录后联系</a>@endif
     </div>
 </div>
 </div>
 
-@auth
+@if (auth()->check())
 <div id="viewing-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
         <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold">预约看房</h3><button onclick="document.getElementById('viewing-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times text-xl"></i></button></div>

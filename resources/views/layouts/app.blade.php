@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'HouseDeal - 专业房产交易平台')</title>
+    <title>@yield('title', $site['name'] . ' - ' . $site['title'])</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -31,13 +31,13 @@
 <body class="bg-gray-bg text-gray-800 font-sans antialiased">
 
 <div id="app">
-<div class="bg-primary-dark text-white text-xs py-1.5 px-4 text-center">HouseDeal - 开箱即用的房产交易网站模板</div>
+<div class="bg-primary-dark text-white text-xs py-1.5 px-4 text-center">{{ $site['name'] }} - {{ $site['slogan'] }}</div>
 
 <nav class="bg-white shadow-md sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4">
         <div class="flex items-center justify-between h-16">
             <div class="flex items-center space-x-8">
-                <a href="{{ route('home') }}" class="text-2xl font-bold text-primary flex items-center"><i class="fa fa-home mr-1.5"></i>HouseDeal</a>
+                <a href="{{ route('home') }}" class="text-2xl font-bold text-primary flex items-center"><i class="fa fa-home mr-1.5"></i>{{ $site['name'] }}</a>
                 <div class="hidden md:flex items-center space-x-1">
                     <a href="{{ route('home') }}" class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('home') ? 'bg-primary-light text-primary' : 'text-gray-600 hover:text-primary hover:bg-gray-50' }}">首页</a>
                     <a href="{{ route('houses.index', ['type' => 'second']) }}" class="px-3 py-2 rounded-lg text-sm font-medium {{ request('type') == 'second' ? 'bg-primary-light text-primary' : 'text-gray-600 hover:text-primary hover:bg-gray-50' }}">二手房</a>
@@ -47,7 +47,7 @@
                 </div>
             </div>
             <div class="flex items-center space-x-3">
-                @guest
+                @if (auth()->guest())
                     <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-primary">登录</a>
                     <a href="{{ route('register') }}" class="text-sm bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition">注册</a>
                 @else
@@ -84,7 +84,7 @@
                             </div>
                         </div>
                     </div>
-                @endguest
+                @endif
             </div>
         </div>
     </div>
@@ -128,9 +128,10 @@
     <div class="max-w-7xl mx-auto px-4 py-12">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div class="col-span-2">
-                <h3 class="text-white text-xl font-bold mb-3"><i class="fa fa-home mr-1"></i>HouseDeal</h3>
-                <p class="text-sm leading-relaxed">开箱即用的房产交易网站模板，支持二手房、新房、租房交易管理。基于 Laravel 构建，包含完整前后端界面、用户权限体系、经纪人管理、交易流程。</p>
-                <p class="text-xs mt-4">MIT License &copy; {{ date('Y') }} HouseDeal · <a href="https://github.com/ryanflys/HouseDeal" class="text-primary hover:underline">GitHub</a></p>
+                <h3 class="text-white text-xl font-bold mb-3"><i class="fa fa-home mr-1"></i>{{ $site['name'] }}</h3>
+                <p class="text-sm leading-relaxed">{{ $site['slogan'] }}，支持二手房、新房、租房交易管理。基于 Laravel 构建，包含完整前后端界面、用户权限体系、经纪人管理、交易流程。</p>
+                <p class="text-xs mt-4">MIT License &copy; {{ date('Y') }} {{ $site['name'] }}@if($site['github']) · <a href="{{ $site['github'] }}" class="text-primary hover:underline">GitHub</a>@endif
+                @if($site['beian']) · <a href="https://beian.miit.gov.cn" class="hover:text-white" target="_blank" rel="noopener">{{ $site['beian'] }}</a>@endif</p>
             </div>
             <div>
                 <h4 class="text-white font-medium mb-3">房源</h4>
@@ -144,8 +145,10 @@
             <div>
                 <h4 class="text-white font-medium mb-3">关于</h4>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="https://github.com/ryanflys/HouseDeal" class="hover:text-white">GitHub 项目</a></li>
-                    <li><a href="https://github.com/ryanflys/HouseDeal/issues" class="hover:text-white">问题反馈</a></li>
+                    @if($site['github'])
+                    <li><a href="{{ $site['github'] }}" class="hover:text-white">GitHub 项目</a></li>
+                    <li><a href="{{ $site['github'] }}/issues" class="hover:text-white">问题反馈</a></li>
+                    @endif
                 </ul>
             </div>
         </div>
@@ -153,7 +156,7 @@
 </footer>
 </div>
 
-<script>window.HouseDeal = { csrfToken: '{{ csrf_token() }}' };</script>
+<script>window.site = { name: '{{ config('site.name') }}', csrfToken: '{{ csrf_token() }}' };</script>
 @stack('scripts')
 </body>
 </html>

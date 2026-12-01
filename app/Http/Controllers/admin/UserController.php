@@ -3,76 +3,59 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\User;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+    protected $userService;
+
+    public function __construct(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     /**
      * Display a listing of users.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
-        $query = User::query();
-
-        if ($keyword = $request->get('keyword')) {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('name', 'like', "%{$keyword}%")
-                  ->orWhere('email', 'like', "%{$keyword}%")
-                  ->orWhere('phone', 'like', "%{$keyword}%");
-            });
-        }
-        if ($role = $request->get('role')) {
-            $query->where('role', $role);
-        }
-
-        $users = $query->latest()->paginate(15);
+        $filters = $request->only(['keyword', 'role']);
+        $users   = $this->userService->search($filters, 15);
         return view('admin.users.index', compact('users'));
     }
 
     /**
      * Show the form for editing the specified user.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function edit($id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->userService->getById($id);
         return view('admin.users.edit', compact('user'));
     }
 
     /**
      * Update the specified user.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
     {
-        $user = User::findOrFail($id);
         $this->validate($request, [
             'name'  => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $id,
             'phone' => 'nullable|string|max:20',
             'role'  => 'required|in:admin,agent,user',
         ]);
-        $user->update($request->only('name', 'email', 'phone', 'role'));
+
+        $this->userService->update($id, $request->only('name', 'email', 'phone', 'role'));
         return redirect()->route('admin.users.index')->with('success', '用户更新成功');
     }
 
     /**
      * Remove the specified user.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function destroy($id)
     {
-        User::findOrFail($id)->delete();
+        $this->userService->delete($id);
         return redirect()->route('admin.users.index')->with('success', '用户已删除');
     }
 }

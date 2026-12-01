@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', '编辑经纪人 - HouseDeal 后台')
+@section('title', '编辑经纪人 - ' . config('site.name') . ' 后台')
 @section('breadcrumb')<span class="divider">/</span> <a href="{{ route('admin.agents.index') }}">经纪人管理</a> <span class="divider">/</span> 编辑经纪人@endsection
 
 @section('content')

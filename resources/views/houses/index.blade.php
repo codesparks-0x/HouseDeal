@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '房源列表 - HouseDeal')
+@section('title', '房源列表 - ' . config('site.name'))
 
 @section('content')
 <div class="flex items-center justify-between mb-6">

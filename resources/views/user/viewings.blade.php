@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '看房预约 - HouseDeal')
+@section('title', '看房预约 - ' . config('site.name'))
 @section('content')
 <h1 class="text-2xl font-bold mb-6"><i class="fa fa-calendar text-primary mr-2"></i>看房预约</h1>
 @if($viewings->isEmpty())

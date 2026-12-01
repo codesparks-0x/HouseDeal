@@ -3,35 +3,30 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\House;
+use App\Services\HouseService;
 use Illuminate\Http\Request;
 
 class HouseController extends Controller
 {
+    protected $houseService;
+
+    public function __construct(HouseService $houseService)
+    {
+        $this->houseService = $houseService;
+    }
+
     /**
      * Display a listing of houses.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
-        $query = House::with('user', 'agent');
-
-        if ($keyword = $request->get('keyword')) {
-            $query->where('title', 'like', "%{$keyword}%");
-        }
-        if ($status = $request->get('status')) {
-            $query->where('status', $status);
-        }
-
-        $houses = $query->latest()->paginate(15);
+        $filters = $request->only(['keyword', 'status']);
+        $houses  = $this->houseService->search($filters, 15);
         return view('admin.houses.index', compact('houses'));
     }
 
     /**
      * Show the form for creating a new house.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function create()
     {
@@ -40,9 +35,6 @@ class HouseController extends Controller
 
     /**
      * Store a newly created house.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
     {
@@ -57,61 +49,43 @@ class HouseController extends Controller
             'status'      => 'required|in:sale,sold,rent,rented,offline',
         ]);
 
-        $data = $request->all();
-        $data['user_id'] = auth()->id();
-        $data['images'] = $request->has('images') ? explode(',', $request->get('images')) : ['/img/demo/gallery-boxed.jpg'];
-
-        House::create($data);
+        $this->houseService->create($request->all(), auth()->id());
         return redirect()->route('admin.houses.index')->with('success', '房源添加成功');
     }
 
     /**
      * Display the specified house.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function show($id)
     {
-        $house = House::findOrFail($id);
+        $house = $this->houseService->getDetail($id);
         return view('admin.houses.show', compact('house'));
     }
 
     /**
      * Show the form for editing the specified house.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function edit($id)
     {
-        $house = House::findOrFail($id);
+        $house = $this->houseService->getById($id);
         return view('admin.houses.edit', compact('house'));
     }
 
     /**
      * Update the specified house.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
     {
-        $house = House::findOrFail($id);
-        $house->update($request->all());
+        $this->houseService->update($id, $request->all());
         return redirect()->route('admin.houses.index')->with('success', '房源更新成功');
     }
 
     /**
      * Remove the specified house.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function destroy($id)
     {
-        House::findOrFail($id)->delete();
+        $this->houseService->delete($id);
         return redirect()->route('admin.houses.index')->with('success', '房源已删除');
     }
 }

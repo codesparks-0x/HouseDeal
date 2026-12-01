@@ -9,6 +9,50 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ViewingService extends BaseService
 {
+    // ==================== 后台管理（Admin） ====================
+
+    /**
+     * 预约列表（带筛选）
+     */
+    public function search(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Viewing::with('house', 'agent', 'user');
+
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        return $query->latest()->paginate($perPage);
+    }
+
+    /**
+     * 预约详情
+     */
+    public function getDetail(int $id): Viewing
+    {
+        return Viewing::with('house', 'agent', 'user')->findOrFail($id);
+    }
+
+    /**
+     * 更新预约状态（确认 / 完成 / 取消）
+     */
+    public function updateStatus(int $id, string $status): Viewing
+    {
+        $viewing = Viewing::findOrFail($id);
+        $viewing->update(['status' => $status]);
+        return $viewing;
+    }
+
+    /**
+     * 删除预约记录
+     */
+    public function delete(int $id): bool
+    {
+        return Viewing::findOrFail($id)->delete();
+    }
+
+    // ==================== 前台（User Center） ====================
+
     /**
      * 用户的看房预约列表
      */

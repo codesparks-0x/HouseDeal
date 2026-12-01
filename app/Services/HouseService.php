@@ -45,6 +45,14 @@ class HouseService extends BaseService
     }
 
     /**
+     * 按 ID 查找房源（编辑表单用，不累计浏览量）
+     */
+    public function getById(int $id): House
+    {
+        return House::findOrFail($id);
+    }
+
+    /**
      * 房源详情（含关联 + 浏览量 +1）
      */
     public function getDetail(int $id): House

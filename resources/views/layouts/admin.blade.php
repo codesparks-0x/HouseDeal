@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <title>@yield('title', 'HouseDeal 后台管理')</title>
+    <title>@yield('title', $site['name'] . ' 后台管理')</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}" />
@@ -16,7 +16,7 @@
 
 <!--Header-->
 <div id="header">
-    <h1><a href="{{ route('admin.index') }}">HouseDeal 后台</a></h1>
+    <h1><a href="{{ route('admin.index') }}">{{ $site['name'] }} 后台</a></h1>
 </div>
 
 <!--User Nav-->
@@ -46,9 +46,11 @@
     <ul>
         <li class="{{ request()->routeIs('admin.index') ? 'active' : '' }}"><a href="{{ route('admin.index') }}"><i class="icon icon-home"></i> <span>仪表盘</span></a></li>
         <li class="{{ request()->routeIs('admin.houses.*') ? 'active' : '' }}"><a href="{{ route('admin.houses.index') }}"><i class="icon icon-th"></i> <span>房源管理</span></a></li>
+        <li class="{{ request()->routeIs('admin.communities.*') ? 'active' : '' }}"><a href="{{ route('admin.communities.index') }}"><i class="icon icon-map-marker"></i> <span>小区管理</span></a></li>
         <li class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}"><a href="{{ route('admin.users.index') }}"><i class="icon icon-user"></i> <span>用户管理</span></a></li>
         <li class="{{ request()->routeIs('admin.agents.*') ? 'active' : '' }}"><a href="{{ route('admin.agents.index') }}"><i class="icon icon-briefcase"></i> <span>经纪人管理</span></a></li>
         <li class="{{ request()->routeIs('admin.deals.*') ? 'active' : '' }}"><a href="{{ route('admin.deals.index') }}"><i class="icon icon-tags"></i> <span>交易管理</span></a></li>
+        <li class="{{ request()->routeIs('admin.viewings.*') ? 'active' : '' }}"><a href="{{ route('admin.viewings.index') }}"><i class="icon icon-calendar"></i> <span>看房预约</span></a></li>
     </ul>
 </div>
 
@@ -74,7 +76,7 @@
 </div>
 
 <div class="row-fluid">
-    <div id="footer" class="span12">{{ date('Y') }} &copy; HouseDeal 房产交易平台 · MIT License</div>
+    <div id="footer" class="span12">{{ date('Y') }} &copy; {{ $site['name'] }} {{ $site['title'] }}@if($site['beian']) · {{ $site['beian'] }}@endif</div>
 </div>
 
 <script src="{{ asset('js/excanvas.min.js') }}"></script>

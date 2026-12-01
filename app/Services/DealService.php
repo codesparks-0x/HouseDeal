@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Deal;
 use App\House;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class DealService extends BaseService
@@ -25,6 +26,14 @@ class DealService extends BaseService
         }
 
         return $query->latest()->paginate($perPage);
+    }
+
+    /**
+     * 最新交易
+     */
+    public function getLatest(int $limit = 5): Collection
+    {
+        return Deal::with('house')->latest()->limit($limit)->get();
     }
 
     /**

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', '仪表盘 - HouseDeal 后台')
+@section('title', '仪表盘 - ' . config('site.name') . ' 后台')
 @section('breadcrumb')<span class="divider">/</span> <a href="#">仪表盘</a>@endsection
 
 @section('content')

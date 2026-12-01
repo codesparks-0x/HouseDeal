@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '登录 - HouseDeal')
+@section('title', '登录 - ' . config('site.name'))
 @section('content')
 <div class="max-w-md mx-auto mt-8">
     <div class="bg-white rounded-2xl shadow-lg p-8">
@@ -14,6 +14,6 @@
         </form>
         <div class="text-center mt-6 pt-6 border-t border-gray-50"><span class="text-sm text-gray-500">还没有账号？</span><a href="{{ route('register') }}" class="text-sm text-primary hover:underline">立即注册</a></div>
     </div>
-    <div class="bg-blue-50 rounded-xl p-4 mt-4 text-xs text-gray-500 text-center">测试账号：admin@housedeal.com / admin123</div>
+    @if(config('site.demo_account'))<div class="bg-blue-50 rounded-xl p-4 mt-4 text-xs text-gray-500 text-center">测试账号：{{ config('site.demo_account') }}</div>@endif
 </div>
 @endsection

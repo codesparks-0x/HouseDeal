@@ -9,6 +9,58 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class UserService extends BaseService
 {
+    // ==================== 后台管理（Admin） ====================
+
+    /**
+     * 用户列表（带筛选）
+     */
+    public function search(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        $query = User::query();
+
+        if (!empty($filters['keyword'])) {
+            $kw = $filters['keyword'];
+            $query->where(function ($q) use ($kw) {
+                $q->where('name', 'like', "%{$kw}%")
+                  ->orWhere('email', 'like', "%{$kw}%")
+                  ->orWhere('phone', 'like', "%{$kw}%");
+            });
+        }
+        if (!empty($filters['role'])) {
+            $query->where('role', $filters['role']);
+        }
+
+        return $query->latest()->paginate($perPage);
+    }
+
+    /**
+     * 按 ID 查找用户
+     */
+    public function getById(int $id): User
+    {
+        return User::findOrFail($id);
+    }
+
+    /**
+     * 更新用户（后台允许改角色）
+     */
+    public function update(int $id, array $data): User
+    {
+        $user = User::findOrFail($id);
+        $user->update($this->filterNulls($data));
+        return $user;
+    }
+
+    /**
+     * 删除用户（软删除）
+     */
+    public function delete(int $id): bool
+    {
+        return User::findOrFail($id)->delete();
+    }
+
+    // ==================== 前台（User Center） ====================
+
     /**
      * 用户仪表盘数据
      *

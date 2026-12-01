@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '小区找房 - HouseDeal')
+@section('title', '小区找房 - ' . config('site.name'))
 @section('content')
 <h1 class="text-2xl font-bold mb-6"><i class="fa fa-map-marker text-primary mr-2"></i>小区找房</h1>
 @if($communities->isEmpty())

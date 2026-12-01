@@ -28,7 +28,7 @@ class DealsTableSeeder extends Seeder
                 'deal_price' => $soldHouse->price,
                 'status'     => Deal::STATUS_DONE,
                 'deal_type'  => 'sale',
-                'signed_at'  => now()->subDays(15),
+                'signed_at'  => \Carbon\Carbon::now()->subDays(15),
             ]);
         }
 

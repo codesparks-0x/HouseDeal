@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', '用户管理 - HouseDeal 后台')
+@section('title', '用户管理 - ' . config('site.name') . ' 后台')
 @section('breadcrumb')<span class="divider">/</span> <a href="#">用户管理</a>@endsection
 
 @section('content')

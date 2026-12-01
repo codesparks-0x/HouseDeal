@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $community->name . ' - HouseDeal')
+@section('title', $community->name . ' - ' . config('site.name'))
 @section('content')
 <div class="bg-white rounded-xl overflow-hidden shadow-sm mb-6">
     <img src="{{ $community->cover_image ?? '/img/demo/gallery-boxed.jpg' }}" class="w-full h-64 object-cover">

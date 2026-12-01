@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '注册 - HouseDeal')
+@section('title', '注册 - ' . config('site.name'))
 @section('content')
 <div class="max-w-md mx-auto mt-6">
     <div class="bg-white rounded-2xl shadow-lg p-8">

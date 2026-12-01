@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '个人中心 - HouseDeal')
+@section('title', '个人中心 - ' . config('site.name'))
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
 <div class="lg:col-span-1">

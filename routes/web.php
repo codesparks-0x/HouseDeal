@@ -29,16 +29,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/user/messages/{id}/read', 'MessageController@markAsRead')->name('user.messages.read');
     Route::post('/user/messages/read-all', 'MessageController@markAllAsRead')->name('user.messages.readAll');
 
-    Route::resource('user/houses', 'HouseController', ['only' => ['create', 'store', 'edit', 'update', 'destroy']]);
+    Route::resource('user/houses', 'HouseController', ['only' => ['create', 'store', 'edit', 'update', 'destroy'], 'names' => 'user.houses']);
 });
 
 // 后台管理路由（需登录 + 管理员权限）
 Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin'], 'namespace' => 'Admin'], function () {
     Route::get('index', 'IndexController@index')->name('admin.index');
-    Route::resource('houses', 'HouseController');
-    Route::resource('users', 'UserController');
-    Route::resource('agents', 'AgentController');
-    Route::resource('deals', 'DealController');
-    Route::resource('communities', 'CommunityController');
-    Route::resource('viewings', 'ViewingController');
+    Route::resource('houses', 'HouseController', ['names' => 'admin.houses']);
+    Route::resource('users', 'UserController', ['names' => 'admin.users']);
+    Route::resource('agents', 'AgentController', ['names' => 'admin.agents']);
+    Route::resource('deals', 'DealController', ['names' => 'admin.deals']);
+    Route::resource('communities', 'CommunityController', ['names' => 'admin.communities']);
+    Route::resource('viewings', 'ViewingController', ['names' => 'admin.viewings']);
 });

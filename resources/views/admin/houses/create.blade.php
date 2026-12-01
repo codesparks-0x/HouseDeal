@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', '添加房源 - HouseDeal 后台')
+@section('title', '添加房源 - ' . config('site.name') . ' 后台')
 @section('breadcrumb')<span class="divider">/</span> <a href="{{ route('admin.houses.index') }}">房源管理</a> <span class="divider">/</span> 添加房源@endsection
 
 @section('content')

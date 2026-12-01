@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'HouseDeal - 专业房产交易平台')
+@section('title', config('site.name') . ' - ' . config('site.title'))
 
 @section('content')
 <div class="bg-gradient-to-br from-primary via-primary-dark to-gray-900 text-white rounded-2xl p-10 md:p-16 mb-8 relative overflow-hidden">
@@ -8,8 +8,8 @@
         <p class="text-lg text-white/80 mb-6">海量真实房源 · 专业经纪人 · 透明交易流程</p>
         <div class="flex gap-4 flex-wrap">
             <a href="{{ route('houses.index') }}" class="bg-white text-primary px-6 py-3 rounded-xl font-medium hover:bg-gray-100 transition shadow-lg">浏览全部房源</a>
-            @auth<a href="{{ route('user.houses.create') }}" class="bg-accent text-white px-6 py-3 rounded-xl font-medium hover:bg-orange-600 transition shadow-lg"><i class="fa fa-plus mr-1"></i> 发布房源</a>
-            @else<a href="{{ route('register') }}" class="bg-accent text-white px-6 py-3 rounded-xl font-medium hover:bg-orange-600 transition shadow-lg">免费注册</a>@endauth
+            @if (auth()->check())<a href="{{ route('user.houses.create') }}" class="bg-accent text-white px-6 py-3 rounded-xl font-medium hover:bg-orange-600 transition shadow-lg"><i class="fa fa-plus mr-1"></i> 发布房源</a>
+            @else<a href="{{ route('register') }}" class="bg-accent text-white px-6 py-3 rounded-xl font-medium hover:bg-orange-600 transition shadow-lg">免费注册</a>@endif
         </div>
     </div>
     <i class="fa fa-building-o absolute right-10 top-1/2 -translate-y-1/2 text-[300px] opacity-10 hidden md:block"></i>
@@ -96,7 +96,7 @@
 </div>
 
 <div class="bg-white rounded-2xl p-8 shadow-sm">
-    <h2 class="text-xl font-bold text-center mb-8">为什么选择 HouseDeal</h2>
+    <h2 class="text-xl font-bold text-center mb-8">为什么选择 {{ config('site.name') }}</h2>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
         <div class="text-center">
             <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-3"><i class="fa fa-shield text-2xl text-primary"></i></div>

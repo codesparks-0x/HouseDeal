@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '我的收藏 - HouseDeal')
+@section('title', '我的收藏 - ' . config('site.name'))
 
 @section('content')
 <div class="row">

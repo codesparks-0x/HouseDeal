@@ -23,9 +23,11 @@
 - 认证接口：用户房源管理、收藏、看房预约、消息
 
 ### 技术特性
+- **通用模板（白标）**：品牌信息集中在 `config/site.php`，换品牌只需修改 `.env` 的 `SITE_*` 配置，无需改动视图
+- **Service 层架构**：业务逻辑统一收敛到 `app/Services/*Service.php`，Controller 只做校验与视图调度
 - 现代化 UI：Tailwind CSS + Font Awesome + Vue 3
 - 三角色权限：管理员/经纪人/普通用户
-- 安全保护：auth + admin 中间件、CSRF 防护
+- 安全保护：auth + admin 中间件、CSRF 防护、房源所有权校验
 - 软删除、消息通知、浏览量统计
 - Docker 部署：一键 docker-compose 启动
 
@@ -43,7 +45,7 @@
 
 ### 本地开发
 ```bash
-git clone https://github.com/ryanflys/HouseDeal.git
+git clone https://github.com/codesparks-0x/HouseDeal.git
 cd HouseDeal
 composer install
 cp .env.example .env
@@ -54,7 +56,7 @@ php artisan serve
 
 ### Docker 部署
 ```bash
-git clone https://github.com/ryanflys/HouseDeal.git
+git clone https://github.com/codesparks-0x/HouseDeal.git
 cd HouseDeal
 docker-compose up -d --build
 docker exec housedeal-app php artisan migrate --seed

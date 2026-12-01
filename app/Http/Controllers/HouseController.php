@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\House;
 use App\Services\HouseService;
 use Illuminate\Http\Request;
 
@@ -87,7 +86,8 @@ class HouseController extends Controller
      */
     public function edit($id)
     {
-        $house = House::findOrFail($id);
+        // 仅允许编辑本人发布的房源，防止越权
+        $house = auth()->user()->houses()->findOrFail($id);
         return view('houses.edit', compact('house'));
     }
 
@@ -115,7 +115,9 @@ class HouseController extends Controller
             'decoration'    => 'nullable|string|max:20',
         ]);
 
-        $this->houseService->update($id, $request->all());
+        // 仅允许更新本人发布的房源，防止越权
+        $house = auth()->user()->houses()->findOrFail($id);
+        $this->houseService->update($house->id, $request->all());
         return redirect()->route('user.houses')->with('success', '房源更新成功');
     }
 

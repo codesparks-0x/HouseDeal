@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\AgentService;
+use App\Services\CommunityService;
+use App\Services\DashboardService;
 use App\Services\DealService;
 use App\Services\HouseService;
 use App\Services\UserService;
@@ -17,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        // 全局注入站点品牌信息，供所有视图使用（通用模板：品牌可配置）
+        view()->share('site', config('site'));
     }
 
     /**
@@ -33,5 +37,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(UserService::class);
         $this->app->singleton(ViewingService::class);
         $this->app->singleton(DealService::class);
+        $this->app->singleton(CommunityService::class);
+        $this->app->singleton(AgentService::class);
+        $this->app->singleton(DashboardService::class);
     }
 }
