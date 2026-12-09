@@ -35,7 +35,7 @@
 
 | 类别 | 技术 |
 | --- | --- |
-| 后端 | Laravel 5.4 (PHP >= 5.6.4) |
+| 后端 | Laravel 11 (PHP ^8.2) + Laravel Sanctum |
 | 数据库 | MySQL 5.7+ |
 | 前端 UI | Tailwind CSS (CDN) + Font Awesome |
 | 前端框架 | Vue 3 (CDN) |
@@ -85,14 +85,19 @@ docker exec housedeal-app php artisan migrate --seed
 ### 认证接口（需 Bearer Token）
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
+| POST | `/api/v1/login` | 登录，签发 Bearer Token |
+| POST | `/api/v1/logout` | 退出登录（撤销当前 Token） |
 | GET | `/api/v1/user` | 当前用户信息 |
 | GET | `/api/v1/user/houses` | 我的房源 |
 | POST | `/api/v1/houses` | 发布房源 |
 | PUT | `/api/v1/houses/{id}` | 更新房源 |
 | DELETE | `/api/v1/houses/{id}` | 删除房源 |
+| GET | `/api/v1/user/favorites` | 我的收藏 |
 | POST | `/api/v1/user/favorites/{id}` | 收藏/取消 |
+| GET | `/api/v1/user/viewings` | 我的看房预约 |
 | POST | `/api/v1/user/viewings` | 预约看房 |
 | GET | `/api/v1/user/messages` | 消息列表 |
+| POST | `/api/v1/user/messages/{id}/read` | 标记消息已读 |
 
 ## 数据模型
 
@@ -113,14 +118,14 @@ Community ──┬── House
 
 ## 后续升级路线
 
-- [ ] 升级 Laravel 11 + PHP 8.2+
+- [x] 升级 Laravel 11 + PHP 8.2+
 - [ ] 引入 Inertia.js + Vue 3 SPA 体验
 - [ ] 集成高德/百度地图 API
 - [ ] 图片上传（Spatie Media Library + OSS）
 - [ ] Elasticsearch 全文搜索
 - [ ] 微信/支付宝在线支付
 - [ ] Laravel Echo 实时消息
-- [ ] 单元测试 & Feature 测试
+- [x] 单元测试 & Feature 测试
 
 ## License
 
