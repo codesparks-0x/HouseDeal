@@ -1,5 +1,7 @@
 # HouseDeal
 
+[![Tests](https://github.com/codesparks-0x/HouseDeal/actions/workflows/tests.yml/badge.svg)](https://github.com/codesparks-0x/HouseDeal/actions/workflows/tests.yml)
+
 > 开箱即用的房产交易网站模板 · 现代化 UI · 完整前后端 · RESTful API
 
 基于 Laravel 构建，对标贝壳/链家等主流房产平台架构，支持二手房、新房、租房的全流程交易管理。
@@ -36,7 +38,7 @@
 | 类别 | 技术 |
 | --- | --- |
 | 后端 | Laravel 11 (PHP ^8.2) + Laravel Sanctum |
-| 数据库 | MySQL 5.7+ |
+| 数据库 | MySQL 8.0+（Docker 默认 8.0） |
 | 前端 UI | Tailwind CSS (CDN) + Font Awesome |
 | 前端框架 | Vue 3 (CDN) |
 | 部署 | Docker + docker-compose |
